@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจัดการปั๊มร่มโพรีย์บริการ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Login Section */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .login-box {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-box h1 {
+            color: #333;
+            margin-bottom: 2rem;
+            font-size: 2rem;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .login-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: transform 0.3s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .error {
+            color: #ff4444;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        /* Main Dashboard */
+        .main-dashboard {
+            display: none;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            background: white;
+            margin: 1rem 0;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 1rem;
+            text-align: center;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            color: #666;
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .nav-tab:hover:not(.active) {
+            background: #e9ecef;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        /* Fuel Tank Status */
+        .tank-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .tank-info {
+            flex: 1;
+        }
+
+        .tank-name {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .tank-capacity {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .tank-level {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .level-bar {
+            width: 100px;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .level-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .level-high { background: #28a745; }
+        .level-medium { background: #ffc107; }
+        .level-low { background: #dc3545; }
+
+        .level-text {
+            font-weight: bold;
+            min-width: 80px;
+        }
+
+        /* Store Items */
+        .store-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .store-item {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .item-name {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .item-stock {
+            background: #667eea;
+            color: white;
+            padding: 0.2rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.9rem;
+        }
+
+        .item-price {
+            color: #28a745;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* Calculator */
+        .calculator {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .calc-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            align-items: center;
+        }
+
+        .calc-row label {
+            min-width: 120px;
+            font-weight: bold;
+        }
+
+        .calc-row input, .calc-row select {
+            flex: 1;
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .calc-row input:focus, .calc-row select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .calc-result {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .total-amount {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #28a745, #20c997);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #dc3545, #fd7e14);
+        }
+
+        /* Status Indicators */
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+
+        .status-online { background: #28a745; }
+        .status-warning { background: #ffc107; }
+        .status-offline { background: #dc3545; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .calc-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .calc-row label {
+                min-width: auto;
+                margin-bottom: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Section -->
+    <div id="loginSection" class="login-container">
+        <div class="login-box">
+            <h1>🏪 ปั๊มร่มโพรีย์บริการ</h1>
+            <h2>เข้าสู่ระบบพนักงาน</h2>
+            <input type="text" id="username" placeholder="ชื่อผู้ใช้">
+            <input type="password" id="password" placeholder="รหัสผ่าน">
+            <button class="login-btn" onclick="login()">เข้าสู่ระบบ</button>
+            <div id="loginError" class="error"></div>
+            <div style="margin-top: 1rem; font-size: 0.9rem; color: #666;">
+                <p>ทดลอง: admin / 123456</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="mainDashboard" class="main-dashboard">
+        <!-- Header -->
+        <header class="header">
+            <div class="container">
+                <div class="header-content">
+                    <div class="logo">🏪 ปั๊มร่มโพรีย์บริการ</div>
+                    <div class="user-info">
+                        <span id="currentUser">พนักงาน</span>
+                        <button class="logout-btn" onclick="logout()">ออกจากระบบ</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="container">
+            <!-- Navigation Tabs -->
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="showTab('dashboard')">📊 หน้าหลัก</button>
+                <button class="nav-tab" onclick="showTab('fuel')">⛽ จัดการน้ำมัน</button>
+                <button class="nav-tab" onclick="showTab('store')">🏪 ร้านค้า</button>
+                <button class="nav-tab" onclick="showTab('calculator')">💰 คิดเงิน</button>
+            </div>
+
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <div class="card-grid">
+                    <div class="card">
+                        <h3>📈 ภาพรวมวันนี้</h3>
+                        <div style="display: flex; justify-content: space-between; margin: 1rem 0;">
+                            <div>
+                                <div style="font-size: 2rem; font-weight: bold; color: #28a745;">฿12,450</div>
+                                <div style="color: #666;">ยอดขายวันนี้</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 2rem; font-weight: bold; color: #667eea;">156</div>
+                                <div style="color: #666;">ลูกค้าทั้งหมด</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>🚨 แจ้งเตือนด่วน</h3>
+                        <div style="padding: 1rem; background: #fff3cd; border-left: 4px solid #ffc107; border-radius: 5px;">
+                            <strong>แก๊สโซฮอล์ E20 เหลือน้อย!</strong><br>
+                            เหลือเพียง 15% (450 ลิตร)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fuel Management Tab -->
+            <div id="fuel" class="tab-content">
+                <div class="card">
+                    <h3>⛽ สถานะถังน้ำมัน</h3>
+                    <div id="fuelTanks">
+                        <div class="tank-item">
+                            <div class="tank-info">
+                                <div class="tank-name">แก๊สโซลีน 91</div>
+                                <div class="tank-capacity">ความจุ: 5,000 ลิตร</div>
+                            </div>
+                            <div class="tank-level">
+                                <div class="level-bar">
+                                    <div class="level-fill level-high" style="width: 75%"></div>
+                                </div>
+                                <div class="level-text">3,750 L (75%)</div>
+                            </div>
+                        </div>
+                        
+                        <div class="tank-item">
+                            <div class="tank-info">
+                                <div class="tank-name">แก๊สโซลีน 95</div>
+                                <div class="tank-capacity">ความจุ: 5,000 ลิตร</div>
+                            </div>
+                            <div class="tank-level">
+                                <div class="level-bar">
+                                    <div class="level-fill level-medium" style="width: 45%"></div>
+                                </div>
+                                <div class="level-text">2,250 L (45%)</div>
+                            </div>
+                        </div>
+                        
+                        <div class="tank-item">
+                            <div class="tank-info">
+                                <div class="tank-name">แก๊สโซฮอล์ E20</div>
+                                <div class="tank-capacity">ความจุ: 3,000 ลิตร</div>
+                            </div>
+                            <div class="tank-level">
+                                <div class="level-bar">
+                                    <div class="level-fill level-low" style="width: 15%"></div>
+                                </div>
+                                <div class="level-text">450 L (15%)</div>
+                            </div>
+                        </div>
+                        
+                        <div class="tank-item">
+                            <div class="tank-info">
+                                <div class="tank-name">ดีเซล B7</div>
+                                <div class="tank-capacity">ความจุ: 4,000 ลิตร</div>
+                            </div>
+                            <div class="tank-level">
+                                <div class="level-bar">
+                                    <div class="level-fill level-high" style="width: 80%"></div>
+                                </div>
+                                <div class="level-text">3,200 L (80%)</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 1.5rem;">
+                        <button class="btn">🔄 รีเฟรชข้อมูล</button>
+                        <button class="btn btn-success" style="margin-left: 1rem;">📝 บันทึกการเติม</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Store Management Tab -->
+            <div id="store" class="tab-content">
+                <div class="card">
+                    <h3>🏪 สินค้าในร้าน</h3>
+                    <div class="store-grid">
+                        <div class="store-item">
+                            <div class="item-header">
+                                <span class="item-name">น้ำดื่ม 600ml</span>
+                                <span class="item-stock">45 ขวด</span>
+                            </div>
+                            <div class="item-price">฿8</div>
+                        </div>
+                        
+                        <div class="store-item">
+                            <div class="item-header">
+                                <span class="item-name">กาแฟเย็น</span>
+                                <span class="item-stock">23 แก้ว</span>
+                            </div>
+                            <div class="item-price">฿25</div>
+                        </div>
+                        
+                        <div class="store-item">
+                            <div class="item-header">
+                                <span class="item-name">ขนมปังแซนด์วิช</span>
+                                <span class="item-stock">12 ชิ้น</span>
+                            </div>
+                            <div class="item-price">฿35</div>
+                        </div>
+                        
+                        <div class="store-item">
+                            <div class="item-header">
+                                <span class="item-name">เครื่องดื่มแอลกอฮอล์</span>
+                                <span class="item-stock" style="background: #dc3545;">5 ขวด</span>
+                            </div>
+                            <div class="item-price">฿65</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 1.5rem;">
+                        <button class="btn">➕ เพิ่มสินค้า</button>
+                        <button class="btn btn-success" style="margin-left: 1rem;">📝 อัปเดต Stock</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calculator Tab -->
+            <div id="calculator" class="tab-content">
+                <div class="calculator">
+                    <h3 style="text-align: center; margin-bottom: 2rem;">💰 คำนวณยอดขาย</h3>
+                    
+                    <div class="calc-row">
+                        <label>ประเภทน้ำมัน:</label>
+                        <select id="fuelType">
+                            <option value="34.50">แก๊สโซลีน 91 (฿34.50/L)</option>
+                            <option value="36.20">แก๊สโซลีน 95 (฿36.20/L)</option>
+                            <option value="32.80">แก๊สโซฮอล์ E20 (฿32.80/L)</option>
+                            <option value="28.90">แก๊สโซฮอล์ E85 (฿28.90/L)</option>
+                            <option value="30.50">ดีเซล B7 (฿30.50/L)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="calc-row">
+                        <label>จำนวนลิตร:</label>
+                        <input type="number" id="fuelAmount" placeholder="0.00" step="0.01" oninput="calculateFuel()">
+                    </div>
+                    
+                    <div class="calc-row">
+                        <label>สินค้าเพิ่มเติม:</label>
+                        <input type="number" id="extraItems" placeholder="0.00" step="0.01" oninput="calculateFuel()">
+                    </div>
+                    
+                    <div class="calc-result">
+                        <div class="total-amount" id="totalAmount">฿0.00</div>
+                        <div>ยอดรวมทั้งหมด</div>
+                        <div style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.9;" id="breakdown">
+                            น้ำมัน: ฿0.00 + สินค้า: ฿0.00
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 1.5rem;">
+                        <button class="btn btn-success" onclick="completeSale()">✅ บันทึกการขาย</button>
+                        <button class="btn" style="margin-left: 1rem;" onclick="resetCalculator()">🔄 เคลียร์</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ระบบ Login
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('loginError');
+            
+            // ตรวจสอบข้อมูล (เป็นตัวอย่าง - ในการใช้งานจริงควรเชื่อมกับ Google Sheets)
+            if (username === 'admin' && password === '123456') {
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('mainDashboard').style.display = 'block';
+                document.getElementById('currentUser').textContent = `สวัสดี ${username}`;
+                errorDiv.textContent = '';
+            } else {
+                errorDiv.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
+            }
+        }
+        
+        function logout() {
+            document.getElementById('loginSection').style.display = 'flex';
+            document.getElementById('mainDashboard').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+        
+        // ระบบ Tab Navigation
+        function showTab(tabName) {
+            // ซ่อน tab เก่า
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // แสดง tab ใหม่
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // ระบบคำนวณเงิน
+        function calculateFuel() {
+            const fuelPrice = parseFloat(document.getElementById('fuelType').value);
+            const fuelAmount = parseFloat(document.getElementById('fuelAmount').value) || 0;
+            const extraItems = parseFloat(document.getElementById('extraItems').value) || 0;
+            
+            const fuelTotal = fuelPrice * fuelAmount;
+            const total = fuelTotal + extraItems;
+            
+            document.getElementById('totalAmount').textContent = `฿${total.toFixed(2)}`;
+            document.getElementById('breakdown').textContent = 
+                `น้ำมัน: ฿${fuelTotal.toFixed(2)} + สินค้า: ฿${extraItems.toFixed(2)}`;
+        }
+        
+        function resetCalculator() {
+            document.getElementById('fuelAmount').value = '';
+            document.getElementById('extraItems').value = '';
+            document.getElementById('totalAmount').textContent = '฿0.00';
+            document.getElementById('breakdown').textContent = 'น้ำมัน: ฿0.00 + สินค้า: ฿0.00';
+        }
+        
+        function completeSale() {
+            const total = document.getElementById('totalAmount').textContent;
+            if (total !== '฿0.00') {
+                alert(`บันทึกการขายสำเร็จ!\nยอดรวม: ${total}\n\n(ในการใช้งานจริงจะบันทึกลง Google Sheets)`);
+                resetCalculator();
+            } else {
+                alert('กรุณาใส่ข้อมูลการขาย');
+            }
+        }
+        
+        // เพิ่ม Enter key ใน login
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                login();
+            }
+        });
+        
+        // อัปเดตเวลาจริง
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('th-TH');
+            document.title = `ปั๊มร่มโพรีย์บริการ - ${timeString}`;
+        }
+        
+        setInterval(updateTime, 1000);
+        
+        // โหลดข้อมูลจาก Google Sheets (ตัวอย่าง)
+        function loadDataFromSheets() {
+            // ในการใช้งานจริง จะใช้ Google Apps Script API หรือ Google Sheets API
+            console.log('กำลังโหลดข้อมูลจาก Google Sheets...');
+            // ตัวอย่างโครงสร้างข้อมูลที่จะได้รับ:
+            /*
+            {
+                fuelTanks: [
+                    {name: "แก๊สโซลีน 91", capacity: 5000, current: 3750},
+                    {name: "แก๊สโซลีน 95", capacity: 5000, current: 2250},
+                ],
+                storeItems: [
+                    {name: "น้ำดื่ม 600ml", stock: 45, price: 8},
+                    {name: "กาแฟเย็น", stock: 23, price: 25},
+                ],
+                users: [
+                    {username: "admin", password: "123456", name: "ผู้จัดการ"},
+                ]
+            }
+            */
+        }
+        
+        // บันทึกข้อมูลลง Google Sheets (ตัวอย่าง)
+        function saveDataToSheets(data) {
+            // ในการใช้งานจริงจะส่งข้อมูลไปยัง Google Apps Script
+            console.log('กำลังบันทึกข้อมูลลง Google Sheets...', data);
+        }
+    </script>
+</body>
+</html>
